@@ -1,7 +1,7 @@
 import { sanityClient } from "./sanity";
 import { PROJECTS_QUERY, PROJECT_BY_SLUG_QUERY } from "./queries";
-import { getPayloadProjects, getPayloadProjectBySlug } from "./payload";
-import type { Project, ProjectStatus } from "./types";
+import { getPayloadProjects, getPayloadProjectBySlug, getPayloadTeamMembers } from "./payload";
+import type { Project, ProjectStatus, TeamMember } from "./types";
 
 const provider = process.env.NEXT_PUBLIC_CMS ?? 'sanity';
 
@@ -31,4 +31,10 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
   if (provider === 'payload') return getPayloadProjectBySlug(slug);
   const doc = await sanityClient.fetch<SanityProjectDoc | null>(PROJECT_BY_SLUG_QUERY, { slug });
   return doc ? toProject(doc) : null;
+}
+
+export async function getTeamMembers(): Promise<TeamMember[]> {
+  if (provider === 'payload') return getPayloadTeamMembers();
+  // TODO: Sanity has no team schema yet; return [] until one is added.
+  return [];
 }

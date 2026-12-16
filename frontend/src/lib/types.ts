@@ -6,3 +6,11 @@ export type Project = {
     description: string | null;
     status: ProjectStatus;
 }
+
+export type TeamMember = {
+    name: string;
+    role: string;
+    bio: string | null;
+    order: number | null;
+    status: ProjectStatus;
+}

@@ -87,5 +87,6 @@
     ```
 -   Needed to import in `schemaTypes/index.ts`
 
-### GROQ Queries
+### Payload
 
+-   To generate types `npx payload generate:types` in the payload folder.

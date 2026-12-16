@@ -1,4 +1,4 @@
-import { Project, ProjectStatus } from "./types";
+import { Project, ProjectStatus, TeamMember } from "./types";
 
 const PAYLOAD_URL = process.env.NEXT_PUBLIC_PAYLOAD_URL ?? 'http://localhost:3001';
 
@@ -45,4 +45,36 @@ export async function getPayloadProjectBySlug(slug: string): Promise<Project | n
     const doc = data.docs[0];
 
     return doc ? toProject(doc) : null;
+}
+
+type PayloadTeamMemberDoc = {
+    id: number;
+    name: string;
+    role: string;
+    bio: string | null;
+    order: number | null;
+    status: ProjectStatus;
+}
+
+function toTeamMember(doc: PayloadTeamMemberDoc): TeamMember {
+    return {
+        name: doc.name,
+        role: doc.role,
+        bio: doc.bio ?? null,
+        order: doc.order ?? null,
+        status: doc.status,
+    };
+}
+
+export async function getPayloadTeamMembers(): Promise<TeamMember[]> {
+    const params = new URLSearchParams();
+    params.set('where[status][equals]', 'published');
+    params.set('sort', 'order');
+    params.set('limit', '100');
+    params.set('depth', '0');
+
+    const res = await fetch(`${PAYLOAD_URL}/api/team-members?${params.toString()}`);
+    if (!res.ok) throw new Error(`Payload fetch failed: ${res.status}`);
+    const data: { docs: PayloadTeamMemberDoc[] } = await res.json();
+    return data.docs.map(toTeamMember);
 }
