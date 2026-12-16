@@ -1,0 +1,7 @@
+{
+    "path": [
+        "../frontend/src/lib/queries.ts"
+    ],
+    "schema": "./schema.json",
+    "generates" : "../frontend/src/lib/sanity.types.ts" 
+}

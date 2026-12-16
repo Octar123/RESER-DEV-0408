@@ -1,17 +1,22 @@
-import { projects } from "@/lib/data";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { sanityClient } from "@/lib/sanity";
+import { PROJECT_BY_SLUG_QUERY } from "@/lib/queries";
+import StatusBadge from "@/components/StatusBadge";
 
-export default async function DetailPage({params}:{params: {slug:string}}) {
+export default async function DetailPage({params}:{params: Promise<{slug:string}>}) {
     const {slug} = await params;
-    const project = projects.find((p) => p.slug === slug);
+    const project = await sanityClient.fetch(PROJECT_BY_SLUG_QUERY, {slug});
 
     if(!project){
         notFound();
     }
     return (
-        <div>
-            <h1>{project?.title}</h1>
-            <p>{project?.description}</p>
+        <div className="p-8">
+            <Link href="/projects" className="text-blue-600 underline">← Projects</Link>
+            <h1 className="text-2xl font-bold mt-4">{project.title}</h1>
+            <p>{project.description}</p>
+            <StatusBadge  status={project.status}/>
         </div>
     );
 }
